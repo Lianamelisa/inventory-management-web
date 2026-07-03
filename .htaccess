@@ -1,0 +1,57 @@
+# =====================================================
+# Liana Pemdaoi - .htaccess (production-ready)
+# =====================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to sensitive folders
+    RewriteRule ^config/ - [F,L]
+    RewriteRule ^app/helpers/ - [F,L]
+    RewriteRule ^app/partials/ - [F,L]
+    RewriteRule ^app/bootstrap\.php$ - [F,L]
+    RewriteRule ^storage/ - [F,L]
+    RewriteRule ^database/ - [F,L]
+    RewriteRule ^scripts/ - [F,L]
+    RewriteRule ^docs/ - [F,L]
+
+    # Block dotfiles (.env, .git, .htaccess, etc.)
+    RewriteRule (^\.|/\.) - [F,L]
+
+    # Force HTTPS dilakukan di PHP (lewat APP_FORCE_HTTPS di .env)
+    # supaya konsisten antara aplikasi dan redirect.
+</IfModule>
+
+# Block .env explicit (defense in depth)
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+# Block PHP execution di folder uploads diatur lewat uploads/.htaccess
+
+# Prevent directory listing
+Options -Indexes
+
+# Default charset
+AddDefaultCharset UTF-8
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    # Strict-Transport-Security aktifkan kalau yakin sudah HTTPS-only
+    # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Cache static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
